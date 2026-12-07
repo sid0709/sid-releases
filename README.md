@@ -1,67 +1,60 @@
-# Sid Browser releases
+# Sid releases
 
-Sid Browser is a Mac browser with an agent built in, and `sid` is its command line. This repository holds the releases only: the
-app, its checksums, and the installer.
+Sid is a web browser with an agent built in. This repository holds its releases only: the app archives, their checksums and
+the signature the app checks. The source is kept elsewhere.
+
+**Sid updates itself from here.** Settings > About > **Check** looks at the [latest release](../../releases/latest) of this
+repository, and nowhere else.
 
 ## Install
 
-```sh
-curl -fsSL https://sid0709.github.io/sid-releases/install.sh | sh
-```
+Open the [latest release](../../releases/latest) and download the file for your system:
 
-Then, in a new terminal:
-
-```sh
-sid init
-```
-
-**What you need:** a Mac with Apple silicon and macOS 15 or later.
-
-**What the installer does:**
-1. It downloads the latest release.
-2. It checks the release's SHA-256 and the certificate it is signed with.
-3. It puts `SidBrowser.app` in `/Applications`, or in `~/Applications` when it can't write there.
-4. It links the command at `~/.sid/bin/sid` and puts that folder on your PATH.
-
-Nothing is run as root, and the downloads are the only requests it makes.
-
-### Installer options
-
-```sh
-curl -fsSL https://sid0709.github.io/sid-releases/install.sh | sh -s -- --version 2.6.0 --app-dir ~/Applications --no-modify-path
-```
-
-| Option | What it does |
+| System | File |
 | --- | --- |
-| `--version` | installs that release instead of the latest |
-| `--channel beta` | installs from the beta channel |
-| `--app-dir` | chooses where the app goes |
-| `--no-modify-path` | leaves your shell's start-up file alone |
-| `--yes` | asks nothing |
+| macOS, Apple silicon, macOS 13 or later | `SID-macos-arm64.dmg` |
+| Windows, 64-bit | `SID-windows-x86_64.zip` |
+| Linux, 64-bit | `SID-linux-x86_64.tar.gz` |
 
-## Using it
+macOS on Apple silicon is the platform that is built and checked end to end. A release may hold the other archives too, and
+the notes of each release say what it holds.
+
+### macOS
+
+Open the disk image and drag **SID** onto **Applications**.
+
+Sid is not signed with an Apple Developer ID yet, so macOS blocks the first open ("Apple could not verify…" or "is damaged").
+Do one of these, once; afterwards Sid opens like any app:
+
+- **macOS 15 or later:** open Sid, let it be blocked, then System Settings > Privacy & Security > Security > **Open Anyway**
+  next to Sid, and confirm.
+- **macOS 14 or earlier:** Control-click (right-click) Sid in Applications > **Open** > Open.
+- **Any macOS, in Terminal:** `xattr -dr com.apple.quarantine /Applications/SID.app`
+
+The disk image carries `README-FIRST.txt` with the same steps, in English and Korean.
+
+## Check your download
+
+Each release lists a `SHA256SUMS` file. The line for your file must match:
 
 ```sh
-sid "summarize the pricing page of example.com as a table"
+shasum -a 256 SID-macos-arm64.dmg
 ```
 
-- **Background:** when Sid is closed, the command starts it in the background, with no window.
-- **Watching:** `sid show` brings the window forward, and `sid hide` sends it back.
-- **All commands:** `sid help`.
+Releases also carry `SHA256SUMS.sig`, an Ed25519 signature of `SHA256SUMS` made with Sid's release key. You do not need it to
+install by hand. The app checks it before it installs an update, and refuses a release whose signature does not match the key
+built into it.
 
-## Updating and removing
+## Updating and going back
 
-| Command | What it does |
-| --- | --- |
-| `sid update` | moves to the newest release; Sid starts again as it was |
-| `sid update --check` | says whether there is one |
-| `sid uninstall` | removes the app and the command, and keeps your profiles and history |
-| `sid uninstall --all` | removes those as well |
+- **Settings > About > Check** looks for a newer release and, after you confirm, downloads it, checks it against the signed
+  checksums, and swaps it in when Sid quits. It starts again by itself.
+- **Check for updates automatically** (off by default) looks at most once a day and only records what it found; it never
+  downloads or installs anything.
+- The copy an update replaces is kept beside the new one (`SID.app.previous`). **Go back to the previous version** in
+  Settings > About restarts into it.
 
-## Checking a download
+## Removing
 
-**Checksums:** each release lists `SHA256SUMS` beside its zip.
-
-**Signature:** the releases are signed with Sid's own certificate, and the installer and `sid update` check it. They are not
-notarized by Apple. Installing with the line above avoids Gatekeeper's warning, because a file that `curl` downloads is not marked
-as coming from the internet.
+Quit Sid and delete `SID.app`. Your profiles and history stay in `~/Library/Application Support/SID` on macOS until you
+delete that folder too.
