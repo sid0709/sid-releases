@@ -23,15 +23,15 @@ the notes of each release say what it holds.
 
 Open the disk image and drag **SID** onto **Applications**.
 
-Sid is not signed with an Apple Developer ID yet, so macOS blocks the first open ("Apple could not verify…" or "is damaged").
-Do one of these, once; afterwards Sid opens like any app:
+Sid is signed with an Apple Developer ID and notarized by Apple, so it opens like any app.
+
+Releases before the first notarized one (their notes say they are not notarized) are blocked on the first open ("Apple could
+not verify…" or "is damaged"). Do one of these, once; afterwards Sid opens like any app:
 
 - **macOS 15 or later:** open Sid, let it be blocked, then System Settings > Privacy & Security > Security > **Open Anyway**
   next to Sid, and confirm.
 - **macOS 14 or earlier:** Control-click (right-click) Sid in Applications > **Open** > Open.
 - **Any macOS, in Terminal:** `xattr -dr com.apple.quarantine /Applications/SID.app`
-
-The disk image carries `README-FIRST.txt` with the same steps, in English and Korean.
 
 ## Check your download
 
